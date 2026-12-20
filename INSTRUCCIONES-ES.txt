@@ -1,0 +1,53 @@
+PROJECT NX ULTIMATE — PAQUETE DE DESARROLLO
+================================================
+
+IMPORTANTE: este ZIP contiene el código fuente de JadyX 0.4.4.4 proporcionado
+por el usuario, conservando sus avisos y licencia, más el flujo de GitHub Actions
+para intentar compilar un paquete UWP x64 para Xbox Dev Mode.
+
+NO es todavía un emulador NX terminado ni una compilación APPX probada. Las
+funciones nuevas descritas en la hoja de ruta (NX Smart Engine ampliado, nuevos
+perfiles, optimizaciones adicionales e interfaz renovada) requieren desarrollo
+y pruebas posteriores. No se afirma que el paquete compile o funcione hasta que
+GitHub Actions termine correctamente y se pruebe en una Xbox.
+
+SUBIR A GITHUB CON GITHUB DESKTOP
+---------------------------------
+1. Descomprime este ZIP.
+2. Abre GitHub Desktop e inicia sesión.
+3. Clona tu repositorio vacío Project-NX-Ultimate (File > Clone repository).
+4. Abre la carpeta local del repositorio (Repository > Show in Explorer).
+5. Copia TODO el contenido de esta carpeta a la raíz del repositorio.
+   Incluye elementos ocultos como .github y .ci. Si Windows pregunta combinar
+   carpetas, acepta. No elimines los avisos de licencia.
+6. Vuelve a GitHub Desktop. Escribe un resumen de commit y pulsa Commit to main.
+7. Pulsa Push origin.
+
+EJECUTAR LA COMPILACIÓN
+-----------------------
+1. Abre el repositorio en GitHub.com y entra en Actions.
+2. Selecciona “Project NX - Xbox Series build”.
+3. Pulsa Run workflow y deja build_package activado.
+4. Espera a que finalicen todos los trabajos. Si falla, abre el trabajo rojo y
+   comparte el registro de error; no asumas que hay un instalador disponible.
+5. Si termina correctamente, descarga el artefacto
+   “Project-NX-DevMode-package”.
+
+CERTIFICADO TEMPORAL
+--------------------
+El flujo genera un certificado autofirmado temporal para pruebas personales.
+La confianza del certificado debe configurarse en Dev Mode antes de instalar
+el paquete, siguiendo el procedimiento de Xbox. El certificado expira y una
+nueva compilación puede generar otro distinto. No es para distribución pública.
+
+CONTENIDO Y PRIVACIDAD
+---------------------
+Este repositorio no incluye firmware, prod.keys, juegos comerciales ni datos
+propietarios de Nintendo. No subas esos archivos a GitHub ni a Actions. Usa solo
+archivos que tengas derecho a utilizar.
+
+LICENCIA
+--------
+La base se distribuye bajo GPL-3.0-or-later. Conserva LICENSE.txt, avisos de
+autoría y cumple las obligaciones de la GPL al redistribuir binarios o cambios.
+Consulta PROJECT-NX-README.md y los documentos de docs/xbox antes de compilar.

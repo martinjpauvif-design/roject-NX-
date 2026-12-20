@@ -1,0 +1,68 @@
+name: Project NX - Xbox Series build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_package:
+        description: Build a Dev Mode APPX and temporary certificate
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  JADYX_VCVARS_VER: "14.51"
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      package: false
+      lto: false
+    secrets: inherit
+
+  package-devmode:
+    if: inputs.build_package
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: jadyx-build
+          path: build-uwp/bin
+      - uses: actions/download-artifact@v8
+        with:
+          name: spirv-to-dxil
+          path: ${{ runner.temp }}/mesa
+      - name: Create temporary Dev Mode signing certificate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $password = [Guid]::NewGuid().ToString('N') + 'Aa1!'
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          $cert = New-SelfSignedCertificate -Subject 'CN=JadyxDev' -CertStoreLocation 'Cert:\CurrentUser\My' -KeyAlgorithm RSA -KeyLength 2048 -KeyExportPolicy Exportable -HashAlgorithm SHA256 -NotAfter (Get-Date).AddDays(30)
+          $pfx = Join-Path $env:RUNNER_TEMP 'nx-devmode.pfx'
+          Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $secure | Out-Null
+          "NX_PFX_PASSWORD=$password" >> $env:GITHUB_ENV
+          "NX_PFX_PATH=$pfx" >> $env:GITHUB_ENV
+      - name: Package and sign for Dev Mode
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:JADYX_PFX_PASSWORD = $env:NX_PFX_PASSWORD
+          & tools/xbox/package-appx.ps1 -Library -PfxPath $env:NX_PFX_PATH -PublisherCN 'CN=JadyxDev' -SpirvToDxil (Join-Path $env:RUNNER_TEMP 'mesa/spirv_to_dxil.dll')
+          if ($LASTEXITCODE -ne 0) { throw 'APPX packaging failed' }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item build-uwp/package/jadyx.appx out/ProjectNX-base.appx
+          Copy-Item build-uwp/package/jadyx.cer out/ProjectNX-temporary.cer
+          if (Test-Path build-uwp/package/Microsoft.VCLibs.x64.14.00.appx) { Copy-Item build-uwp/package/Microsoft.VCLibs.x64.14.00.appx out/ }
+          Get-ChildItem out -File | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content out/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Project-NX-DevMode-package
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
